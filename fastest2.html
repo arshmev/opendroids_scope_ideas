@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opendroids | Strategic Portfolio</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --accent: #f43f5e;
+            --glass: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.8);
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- Animated Background Blobs --- */
+        .bg-blobs {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: #f1f5f9;
+        }
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.6;
+            animation: float 20s infinite alternate;
+        }
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: #bfdbfe; }
+        .blob-2 { bottom: -10%; right: -10%; width: 60vw; height: 60vw; background: #e2e8f0; animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 40vw; height: 40vw; background: #fecdd3; animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 50px) scale(1.1); }
+        }
+
+        /* --- Header --- */
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            position: relative;
+        }
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e293b 0%, #2563eb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -2px;
+        }
+        p.subtitle {
+            font-size: 1.25rem;
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* --- Grid --- */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            padding-bottom: 100px;
+        }
+
+        /* --- Cards --- */
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid white;
+            border-radius: 24px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .icon-wrapper {
+            width: 80px; height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.15);
+            transition: 0.3s;
+        }
+
+        .card:hover .icon-wrapper {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .card-tag {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            background: rgba(255,255,255,0.5);
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* --- Modal (Popup) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: white;
+            width: 90%;
+            max-width: 900px;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: scale(0.9) translateY(20px);
+            transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        /* Modal Header */
+        .modal-header {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .modal-title-group { display: flex; align-items: center; gap: 20px; }
+        .modal-icon {
+            font-size: 2rem; color: var(--primary);
+            background: white; width: 60px; height: 60px;
+            border-radius: 15px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: var(--shadow-sm);
+        }
+        .modal h2 { font-family: 'Space Grotesk'; font-size: 1.8rem; }
+        .close-btn {
+            background: white; border: none; width: 40px; height: 40px;
+            border-radius: 50%; cursor: pointer; font-size: 1.2rem;
+            color: var(--text-light); transition: 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+        .close-btn:hover { background: var(--accent); color: white; transform: rotate(90deg); }
+
+        /* Modal Body */
+        .modal-body {
+            padding: 40px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .section-title {
+            font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;
+            color: var(--text-light); margin-bottom: 15px; font-weight: 700;
+        }
+
+        /* Market Stats Blocks */
+        .market-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-box {
+            background: #f1f5f9; padding: 15px; border-radius: 16px;
+            text-align: center;
+        }
+        .stat-val { display: block; font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+        .stat-lbl { font-size: 0.75rem; color: var(--text-light); }
+
+        /* Visual Bar for Cost */
+        .cost-viz {
+            background: #f8fafc; border: 1px solid #e2e8f0;
+            padding: 20px; border-radius: 20px;
+            position: relative;
+        }
+        .bar-group { margin-bottom: 15px; }
+        .bar-label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 5px; }
+        .progress-bg { height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 6px; }
+        
+        .fill-cost { background: var(--accent); width: 15%; } /* China Cost */
+        .fill-retail { background: var(--primary); width: 85%; } /* Retail Price */
+
+        .profit-badge {
+            position: absolute; top: 20px; right: 20px;
+            background: #dcfce7; color: #166534;
+            padding: 5px 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 700;
+        }
+
+        /* Info List */
+        .info-list li {
+            list-style: none;
+            padding: 10px 0;
+            border-bottom: 1px dashed #e2e8f0;
+            display: flex; justify-content: space-between;
+        }
+        .info-list span:first-child { color: var(--text-light); }
+        .info-list span:last-child { font-weight: 600; color: var(--text-main); text-align: right; }
+
+        @media (max-width: 768px) {
+            .modal-body { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
+            h1 { font-size: 2.5rem; }
+            .market-grid { grid-template-columns: 1fr; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <header>
+        <h1>Opendroids</h1>
+        <p class="subtitle">Select a concept below to reveal detailed Market Analysis, Unit Economics, and Deployment Strategy.</p>
+    </header>
+
+    <div class="container">
+        <div class="grid" id="gridArea">
+            </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <div class="modal-icon"><i id="mIcon" class="fa-solid fa-robot"></i></div>
+                    <div>
+                        <h2 id="mTitle">Robot Name</h2>
+                        <span id="mComp" style="font-size: 0.9rem; color: #64748b;">Competitor: Knightscope</span>
+                    </div>
+                </div>
+                <button class="close-btn" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="modal-body">
+                <div>
+                    <div class="section-title">Market Potential</div>
+                    <div class="market-grid">
+                        <div class="stat-box">
+                            <span class="stat-val" id="mTAM">$18B</span>
+                            <span class="stat-lbl">TAM (Total)</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-val" id="mSAM">$3.6B</span>
+                            <span class="stat-lbl">SAM (Serviceable)</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-val" id="mSOM">$36M</span>
+                            <span class="stat-lbl">SOM (Obtainable)</span>
+                        </div>
+                    </div>
+
+                    <div class="section-title">Overview</div>
+                    <p id="mDesc" style="line-height: 1.6; color: #475569; margin-bottom: 20px;">
+                        Moves autonomously on pre-set path. Detects humans and sends alerts. Ideal for housing societies.
+                    </p>
+                    
+                    <div class="section-title">Target Customers</div>
+                    <div id="mTarget" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <span class="card-tag">Warehouses</span>
+                        <span class="card-tag">Schools</span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-title">Arbitrage & Economics</div>
+                    <div class="cost-viz">
+                        <div class="profit-badge" id="mRoi">15x ROI</div>
+                        
+                        <div class="bar-group">
+                            <div class="bar-label"><span>USA Retail Price</span> <span id="mRetail">$60,000</span></div>
+                            <div class="progress-bg"><div class="progress-fill fill-retail" style="width: 100%"></div></div>
+                        </div>
+
+                        <div class="bar-group">
+                            <div class="bar-label"><span>China OEM Cost</span> <span id="mCost">$3,500</span></div>
+                            <div class="progress-bg"><div class="progress-fill fill-cost" id="costBarWidth"></div></div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px;">
+                        <div class="section-title">Sourcing Strategy</div>
+                        <ul class="info-list">
+                            <li><span>Supplier Hub</span> <span id="mSupplier">AgileX, Songling</span></li>
+                            <li><span>Rec. Model</span> <span>RaaS (Subscription)</span></li>
+                            <li><span>Compliance</span> <span>UL 2271 Battery Req.</span></li>
+                        </ul>
+                    </div>
+                    
+                    <button style="margin-top: 20px; width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 1rem;">
+                        Initiate Procurement Plan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATASET ---
+        const robots = [
+            { id: 1, name: "Security Patrol Bot", icon: "fa-shield-halved", tam: "$18B", sam: "$3.6B", som: "$36M", retail: 75000, cost: 4000, comp: "Knightscope", supplier: "AgileX, Songling", desc: "Autonomous outdoor patrol unit with 360° surveillance and anomaly detection." },
+            { id: 2, name: "Floor Inspection Bot", icon: "fa-magnifying-glass-location", tam: "$4.5B", sam: "$900M", som: "$9M", retail: 45000, cost: 3500, comp: "Brain Corp", supplier: "Gaussian", desc: "Scans for spills, cracks, and obstacles in retail aisles." },
+            { id: 3, name: "Shelf-Scanning Bot", icon: "fa-barcode", tam: "$3B", sam: "$600M", som: "$6M", retail: 40000, cost: 3000, comp: "Simbe", supplier: "Keenon", desc: "Auto-checks inventory levels and price tag accuracy." },
+            { id: 4, name: "Attendance Logger", icon: "fa-clipboard-user", tam: "$800M", sam: "$160M", som: "$1.6M", retail: 20000, cost: 1800, comp: "Temi", supplier: "Siasun", desc: "Face recognition entry kiosk with mobile roaming capability." },
+            { id: 5, name: "Hospitality Delivery", icon: "fa-utensils", tam: "$1.2B", sam: "$240M", som: "$2.4M", retail: 15000, cost: 1500, comp: "Bear Robotics", supplier: "Pudu", desc: "Food runner for restaurants and room service for hotels." },
+            { id: 6, name: "Trash Collector", icon: "fa-trash-can", tam: "$1.5B", sam: "$300M", som: "$3M", retail: 28000, cost: 3200, comp: "CleanRobotics", supplier: "Idriverplus", desc: "AI-vision enabled trash sorting and collection rover." },
+            { id: 7, name: "Warehouse Bin Mover", icon: "fa-boxes-stacked", tam: "$9B", sam: "$1.8B", som: "$18M", retail: 35000, cost: 4000, comp: "Fetch", supplier: "Geek+", desc: "Follow-me autonomous cart for warehouse pickers." },
+            { id: 8, name: "Solar Panel Cleaner", icon: "fa-solar-panel", tam: "$640M", sam: "$128M", som: "$1.2M", retail: 50000, cost: 5000, comp: "Ecoppia", supplier: "SunBot", desc: "Waterless dry-brush robot for solar farm maintenance." },
+            { id: 9, name: "Smart Irrigation Rover", icon: "fa-wheat-awn", tam: "$16B", sam: "$3.2B", som: "$32M", retail: 100000, cost: 8000, comp: "Carbon Robotics", supplier: "XAG", desc: "Precision agriculture bot for targeted watering/spraying." },
+            { id: 10, name: "School Helper Bot", icon: "fa-child-reaching", tam: "$500M", sam: "$100M", som: "$1M", retail: 8000, cost: 1000, comp: "Misty", supplier: "Ubtech", desc: "Interactive teaching assistant and hallway monitor." },
+            { id: 11, name: "Night Watchman", icon: "fa-eye", tam: "$18B", sam: "$3.6B", som: "$36M", retail: 85000, cost: 5500, comp: "Cobalt", supplier: "AgileX", desc: "Indoor overnight security with thermal imaging." },
+            { id: 12, name: "Pipe Inspector", icon: "fa-faucet", tam: "$3B", sam: "$600M", som: "$6M", retail: 60000, cost: 4000, comp: "Deep Trekker", supplier: "Dacon", desc: "Tethered crawler for inspecting sewage and industrial pipes." },
+            { id: 13, name: "Lab Robot Arm", icon: "fa-hand-holding-medical", tam: "$200M", sam: "$40M", som: "$400k", retail: 5000, cost: 800, comp: "Dobot", supplier: "Dobot", desc: "Desktop 4-axis arm for education and light assembly." },
+            { id: 14, name: "Inventory Counter", icon: "fa-list-ol", tam: "$2B", sam: "$400M", som: "$4M", retail: 32000, cost: 2800, comp: "Zebra", supplier: "Standard AMR", desc: "RFID and Vision based inventory tracking for retail." },
+            { id: 15, name: "Elderly Companion", icon: "fa-heart-pulse", tam: "$7.7B", sam: "$1.5B", som: "$15M", retail: 8000, cost: 1400, comp: "ElliQ", supplier: "Enabot", desc: "Social robot for reminders, video calls, and fall detection." },
+            { id: 16, name: "Wheelchair Puller", icon: "fa-wheelchair", tam: "$500M", sam: "$100M", som: "$1M", retail: 25000, cost: 2500, comp: "Panasonic", supplier: "Custom Tug", desc: "Attaches to standard wheelchairs to automate patient transport." },
+            { id: 17, name: "Gas Cylinder Carrier", icon: "fa-bottle-droplet", tam: "$1B", sam: "$200M", som: "$2M", retail: 30000, cost: 3800, comp: "MiR", supplier: "Youibot", desc: "Heavy duty carrier for industrial gas cylinders." },
+            { id: 18, name: "Campus Courier", icon: "fa-truck-fast", tam: "$1B", sam: "$200M", som: "$2M", retail: 12000, cost: 2000, comp: "Starship", supplier: "Neolix", desc: "Last-mile delivery rover for university campuses." },
+            { id: 19, name: "Pharmacy Sorter", icon: "fa-pills", tam: "$2.5B", sam: "$500M", som: "$5M", retail: 75000, cost: 10000, comp: "Parata", supplier: "Dobot Industrial", desc: "High-speed medicine dispensing and sorting arm." },
+            { id: 20, name: "Parking Monitor", icon: "fa-square-parking", tam: "$1.5B", sam: "$300M", som: "$3M", retail: 28000, cost: 3000, comp: "Fybr", supplier: "AgileX", desc: "Patrols parking lots to identify open spots and violations." },
+            { id: 21, name: "Stair Climbing Porter", icon: "fa-stairs", tam: "$500M", sam: "$100M", som: "$1M", retail: 60000, cost: 8000, comp: "Boston Dynamics", supplier: "Unitree", desc: "Quadruped robot capable of carrying payloads up stairs." },
+            { id: 22, name: "Librarian Assistant", icon: "fa-book", tam: "$200M", sam: "$40M", som: "$400k", retail: 28000, cost: 3500, comp: "Shanghai Lib", supplier: "Pudu", desc: "Navigates libraries to help find and return books." },
+            { id: 23, name: "Construction Runner", icon: "fa-trowel-bricks", tam: "$4B", sam: "$800M", som: "$8M", retail: 22000, cost: 3000, comp: "Piaggio", supplier: "AgileX Bunker", desc: "Rugged terrain rover for moving tools on job sites." },
+            { id: 24, name: "Factory Fire Alert", icon: "fa-fire-extinguisher", tam: "$2B", sam: "$400M", som: "$4M", retail: 60000, cost: 6500, comp: "Tecdron", supplier: "Citic", desc: "Thermal monitoring bot for chemical plants." },
+            { id: 25, name: "Kitchen Waste Bot", icon: "fa-dumpster", tam: "$1.2B", sam: "$240M", som: "$2.4M", retail: 18000, cost: 1800, comp: "Pudu", supplier: "Keenon", desc: "Bussing robot to carry dirty dishes to the wash area." },
+            { id: 26, name: "Airport Trolley Herder", icon: "fa-plane-departure", tam: "$300M", sam: "$60M", som: "$600k", retail: 55000, cost: 7500, comp: "Spring", supplier: "Custom Heavy", desc: "Pushes nested luggage trolleys back to collection points." },
+            { id: 27, name: "Plant Disease Scanner", icon: "fa-leaf", tam: "$8B", sam: "$1.6B", som: "$16M", retail: 35000, cost: 4000, comp: "Solinftec", supplier: "XAG", desc: "AI vision bot that identifies crop diseases early." },
+            { id: 28, name: "Hotel Luggage Porter", icon: "fa-suitcase-rolling", tam: "$600M", sam: "$120M", som: "$1.2M", retail: 35000, cost: 3500, comp: "Savioke", supplier: "Yogo", desc: "Autonomous bellhop for guest luggage transport." },
+            { id: 29, name: "Hospital Laundry Bot", icon: "fa-shirt", tam: "$1B", sam: "$200M", som: "$2M", retail: 40000, cost: 4500, comp: "Aethon", supplier: "Youibot", desc: "Secure transport for clean and soiled hospital linens." },
+            { id: 30, name: "Classroom Assistant", icon: "fa-chalkboard-user", tam: "$500M", sam: "$100M", som: "$1M", retail: 15000, cost: 1500, comp: "Promobot", supplier: "Csjbot", desc: "General purpose service bot for school admin tasks." },
+            { id: 31, name: "Follow-Me Cart", icon: "fa-cart-shopping", tam: "$400M", sam: "$80M", som: "$800k", retail: 5000, cost: 800, comp: "Caper", supplier: "Omi", desc: "Shopping cart that tracks and follows the user." },
+            { id: 32, name: "Night Lamp Assistant", icon: "fa-lightbulb", tam: "$2B", sam: "$400M", som: "$4M", retail: 3500, cost: 450, comp: "Cutii", supplier: "Enabot", desc: "Small home robot that lights up floor paths at night." },
+        ];
+
+        const grid = document.getElementById('gridArea');
+        const modal = document.getElementById('modalOverlay');
+        const USD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumSignificantDigits: 3 });
+
+        // --- RENDER CARDS ---
+        robots.forEach(bot => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.onclick = () => openModal(bot);
+            card.innerHTML = `
+                <div class="icon-wrapper"><i class="fa-solid ${bot.icon}"></i></div>
+                <h3>${bot.name}</h3>
+                <span class="card-tag">View Specs</span>
+            `;
+            grid.appendChild(card);
+        });
+
+        // --- MODAL LOGIC ---
+        function openModal(bot) {
+            document.getElementById('mTitle').innerText = bot.name;
+            document.getElementById('mIcon').className = `fa-solid ${bot.icon}`;
+            document.getElementById('mComp').innerText = `Competitor: ${bot.comp}`;
+            document.getElementById('mDesc').innerText = bot.desc;
+            
+            // Market Stats
+            document.getElementById('mTAM').innerText = bot.tam;
+            document.getElementById('mSAM').innerText = bot.sam;
+            document.getElementById('mSOM').innerText = bot.som;
+
+            // Financials
+            document.getElementById('mRetail').innerText = USD.format(bot.retail);
+            document.getElementById('mCost').innerText = USD.format(bot.cost);
+            document.getElementById('mSupplier').innerText = bot.supplier;
+
+            // Visual Bars
+            const costPct = (bot.cost / bot.retail) * 100;
+            const roi = Math.round(bot.retail / bot.cost);
+            document.getElementById('costBarWidth').style.width = `${costPct}%`;
+            document.getElementById('mRoi').innerText = `${roi}x ROI`;
+
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        // Close on clicking outside
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+    </script>
+</body>
+</html>
